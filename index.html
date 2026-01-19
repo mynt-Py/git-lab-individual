@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electricity Usage Dashboard</title>
+    <style>
+        /* ส่วนตกแต่งความสวยงาม (CSS) */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; padding: 20px; }
+        h1 { text-align: center; color: #2c3e50; }
+        
+        /* จัดกล่องให้อยู่ตรงกลางและเรียงกันสวยๆ */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* หน้าตาของการ์ดแต่ละใบ */
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card h2 { margin-top: 0; color: #3498db; font-size: 1.2rem; }
+        .card p { margin: 8px 0; color: #555; }
+        .usage-box {
+            background-color: #e8f6f3;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #16a085;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⚡ Electricity Usage Dashboard</h1>
+    <div id="app" class="dashboard">
+        <p style="text-align:center; width:100%;">Loading data...</p>
+    </div>
+
+    <script>
+        // ส่วนของการทำงาน (JavaScript)
+        async function initDashboard() {
+            try {
+                // 1. โหลดไฟล์ JSON ทั้งสองไฟล์
+                const usersRes = await fetch('electricity_users_en.json');
+                const usagesRes = await fetch('electricity_usages_en.json');
+
+                // 2. แปลงเป็นข้อมูลที่อ่านได้
+                const users = await usersRes.json();
+                const usages = await usagesRes.json();
+
+                const container = document.getElementById('app');
+                container.innerHTML = ''; // ล้างคำว่า Loading ออก
+
+                // 3. วนลูปข้อมูล User แต่ละคนเพื่อสร้างการ์ด
+                users.forEach(user => {
+                    // หาข้อมูลการใช้ไฟของคนนี้ (จับคู่ id กับ user_id)
+                    const userUsage = usages.find(u => u.user_id === user.id);
+
+                    // สร้าง HTML สำหรับการ์ด
+                    const card = `
+                        <div class="card">
+                            <h2>👤 ${user.name}</h2>
+                            <p>📍 ${user.address}</p>
+                            <div class="usage-box">
+                                💡 Usage: ${userUsage ? userUsage.usage_kwh : 0} kWh
+                                <br>
+                                📅 Month: ${userUsage ? userUsage.month : '-'}
+                            </div>
+                        </div>
+                    `;
+                    
+                    // ใส่เข้าไปในหน้าเว็บ
+                    container.innerHTML += card;
+                });
+
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('app').innerHTML = `<p style="color:red; text-align:center;">
+                    เกิดข้อผิดพลาด! โหลดไฟล์ไม่ได้ <br> 
+                    (อย่าลืมเปิดด้วย Live Server นะครับ)
+                </p>`;
+            }
+        }
+
+        // เริ่มทำงาน
+        initDashboard();
+    </script>
+</body>
+</html>
